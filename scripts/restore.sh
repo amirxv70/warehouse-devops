@@ -16,9 +16,9 @@ if [ "${2:-}" = "--main" ]; then
   $PSQL -d postgres -c "DROP DATABASE IF EXISTS $TARGET WITH (FORCE);" -c "CREATE DATABASE $TARGET;"
 else
   TARGET="warehouse_restore"
-  $PSQL -d postgres -c "DROP DATABASE IF EXISTS $TARGET;" -c "CREATE DATABASE $TARGET;"
+  $PSQL -d postgres -c "DROP DATABASE IF EXISTS $TARGET;" -c "CREATE DATABASE $TARGET;" 2>/dev/null
 fi
-$PSQL -d "$TARGET" < "$FILE"
+$PSQL -d "$TARGET" < "$FILE" > /dev/null   # служебный вывод psql не нужен
 echo "[OK] Копия $FILE восстановлена в базу $TARGET за $(( $(date +%s) - START )) с"
 count() { docker compose exec -T db psql -U "$POSTGRES_USER" -d "$1" -tAc "$2"; }
 for t in products movements; do
