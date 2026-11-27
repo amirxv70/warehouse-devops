@@ -60,6 +60,7 @@ bash scripts/simulate_failure.sh  # отказ базы данных и восс
 bash scripts/backup.sh            # резервная копия базы в backups/
 bash scripts/restore.sh           # восстановление последней копии в тестовую базу и проверка
 bash scripts/stop.sh              # остановка (данные сохраняются в томе pgdata)
+bash scripts/restart.sh           # перезапуск приложения без остановки базы
 ```
 
 Те же действия вручную: `docker compose up -d`, `docker compose ps`, `docker compose logs app`,
