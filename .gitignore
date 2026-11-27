@@ -1,0 +1,10 @@
+# секреты
+.env
+# резервные копии базы
+backups/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.db
