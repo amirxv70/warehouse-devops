@@ -1,0 +1,67 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    name: Проверка кода и автотесты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Установка зависимостей
+        run: pip install -r requirements-dev.txt
+      - name: Проверка стиля кода (flake8)
+        run: flake8
+      - name: Автотесты (pytest)
+        run: pytest -v --junitxml=test-results.xml
+      - name: Сохранение результатов тестов
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results.xml
+
+  build-and-deploy-test:
+    name: Сборка образа и развёртывание в Docker Compose
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подготовка .env
+        run: cp .env.example .env
+      - name: Проверка конфигурации docker-compose.yml
+        run: docker compose config --quiet
+      - name: Сборка и запуск контейнеров
+        run: docker compose up -d --build
+      - name: Ожидание готовности сервиса
+        run: |
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/health && exit 0; sleep 2; done
+          docker compose logs; exit 1
+      - name: Проверка безопасности контейнера (не root)
+        run: |
+          uid=$(docker compose exec -T app id -u)
+          echo "UID пользователя приложения: $uid"
+          test "$uid" != "0"
+      - name: Smoke-тесты API
+        run: bash scripts/smoke_test.sh
+      - name: Резервное копирование и восстановление
+        run: |
+          bash scripts/backup.sh
+          bash scripts/restore.sh
+      - name: Мониторинг
+        run: bash scripts/monitor.sh
+      - name: Логи контейнеров
+        if: always()
+        run: docker compose logs --no-color
+      - name: Остановка
+        if: always()
+        run: docker compose down -v
