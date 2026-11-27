@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Склад: остатки товаров</title>
+<style>
+ body { font-family: Segoe UI, Arial, sans-serif; margin: 32px; color: #222; background: #f5f6f8; }
+ h1 { margin: 0 0 4px; } .sub { color: #666; margin-bottom: 24px; }
+ table { border-collapse: collapse; background: #fff; min-width: 640px; margin-bottom: 28px; }
+ th, td { padding: 8px 14px; border-bottom: 1px solid #e3e3e3; text-align: left; }
+ th { background: #1f4e78; color: #fff; } td.num { text-align: right; }
+ .low { color: #b42318; font-weight: 600; } .receipt { color: #1a7f37; } .writeoff { color: #b42318; }
+</style>
+</head>
+<body>
+<h1>Склад: остатки товаров</h1>
+<div class="sub">Информационная система управления складом · <a href="/health">/health</a> · <a href="/metrics">/metrics</a> · <a href="/api/products">/api/products</a></div>
+<table>
+ <tr><th>ID</th><th>Артикул</th><th>Наименование</th><th>Ед.</th><th>Остаток</th></tr>
+ {% for p in products %}
+ <tr><td>{{ p.id }}</td><td>{{ p.sku }}</td><td>{{ p.name }}</td><td>{{ p.unit }}</td>
+     <td class="num {% if p.quantity < 20 %}low{% endif %}">{{ p.quantity }}</td></tr>
+ {% else %}<tr><td colspan="5">Товаров нет</td></tr>{% endfor %}
+</table>
+<h2>Последние движения</h2>
+<table>
+ <tr><th>Артикул</th><th>Операция</th><th>Количество</th><th>Комментарий</th><th>Время</th></tr>
+ {% for m in movements %}
+ <tr><td>{{ m.sku }}</td><td class="{{ m.type }}">{{ 'Поступление' if m.type == 'receipt' else 'Списание' }}</td>
+     <td class="num">{{ m.quantity }}</td><td>{{ m.comment }}</td><td>{{ m.created_at }}</td></tr>
+ {% else %}<tr><td colspan="5">Движений пока нет</td></tr>{% endfor %}
+</table>
+</body>
+</html>
